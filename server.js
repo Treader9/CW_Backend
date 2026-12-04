@@ -1,0 +1,21 @@
+const { app } = require('./index.js');
+const {
+    db
+}= require('./db.js');
+const dotenv = require('dotenv');
+dotenv.config();
+
+async function startServer() {
+    try {
+        
+        app.listen(process.env.PORT, process.env.DB_HOST, () => {
+            console.log(`Server is running on http://${process.env.DB_HOST}:${process.env.PORT}`);
+        });
+    } catch (error) {
+        console.error('Error initializing database:', error);
+        process.exitCode = 1;
+        await db.end();
+    }
+}
+
+startServer();
