@@ -1,13 +1,16 @@
 const { app } = require('./index.js');
 const {
-    db
+    db,
+    createUsersTable
 }= require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
 async function startServer() {
     try {
-        
+        await db.execute(createUsersTable);
+        console.log('Users table created or already exists.');
+
         app.listen(process.env.PORT, process.env.DB_HOST, () => {
             console.log(`Server is running on http://${process.env.DB_HOST}:${process.env.PORT}`);
         });
