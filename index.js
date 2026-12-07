@@ -12,6 +12,10 @@ const limiter = rateLimit({
 });
 
 app.use(express.json());
+
+const authRoutes = require('./routes/authRoutes.js');
+app.use('/api/auth', authRoutes);
+
 app.use(cors({
     origin: 'http://127.0.0.1:5500',
     credentials: true,
