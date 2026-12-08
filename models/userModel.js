@@ -7,5 +7,11 @@ async function createUser(email, password_hash, full_name) {
     );
     return result.insertId;
 }
+async function getUserByEmail(email) {
+    const [rows] = await db.execute(
+        'SELECT * FROM users WHERE email = ?', [email]
+    );
+    return rows[0] || null;
+}
 
-module.exports = { createUser };
+module.exports = { createUser, getUserByEmail };
