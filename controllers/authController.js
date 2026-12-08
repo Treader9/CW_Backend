@@ -1,5 +1,6 @@
-const bcrypt = require('bcrypt');
-const { createUser, findUserByEmail } = require('../models/userModel.js');
+const {signToken} = require('../utils/signToken.js');
+const { createUser, getUserByEmail } = require('../models/userModel.js');
+const bcrypt = require('bcrypt'); 
 const {
     sanitizeInput,
     validateRequired,
@@ -12,7 +13,7 @@ const registerUser = async (req, res) => {
     const {email, password, full_Name} = req.body || {};
     
     const cleanEmail = sanitizeInput(email);
-    const cleanName = sanitizeInput(full_Name);
+    const cleanName = typeof full_Name === 'string' ? full_Name.trim() : '';
     
     const requiredError = validateRequired(
         {email: cleanEmail, password, full_Name: cleanName},
@@ -39,6 +40,15 @@ const registerUser = async (req, res) => {
     try {
         const password_hash = await bcrypt.hash(password, 12);
         const id = await createUser(cleanEmail, password_hash, cleanName);
+        
+        const token = signToken(id, 'USER');
+
+        res.cookie('jwt', token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 60 * 60 * 1000 // 1 hour
+        });
 
         return res.status(201).json({message: 'User registered successfully', user: {id, email: cleanEmail, full_name: cleanName, role: 'USER'}});
     } catch (error) {
@@ -50,4 +60,48 @@ const registerUser = async (req, res) => {
     }
 }
 
-module.exports = { registerUser };
+const loginUser = async (req, res) => {
+    const {email, password} = req.body || {};
+    
+    const cleanEmail = sanitizeInput(email);
+    
+    const requiredError = validateRequired(
+        {email: cleanEmail, password},
+        ['email', 'password']);
+    if (requiredError) {
+        return res.status(400).json({error: requiredError});
+    }
+
+    const emailError = validateEmail(cleanEmail);
+    if (emailError) {
+        return res.status(400).json({error: emailError});
+    }
+
+    try {
+        const user = await getUserByEmail(cleanEmail);
+        if (!user) {
+            return res.status(404).json({error: 'Invalid email or password'});
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password_hash);
+        if (!isMatch) {
+            return res.status(401).json({error: 'Invalid email or password'});
+        }
+
+        const token = signToken(user.id, user.role);
+
+        res.cookie('jwt', token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 60 * 60 * 1000 // 1 hour
+        });
+
+        return res.status(200).json({message: 'Login successful', user: {id: user.id, email: user.email, full_name: user.full_name, role: user.role}});
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({error: 'Login Error'});
+    }
+}
+
+module.exports = { registerUser, loginUser };
