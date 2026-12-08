@@ -3,6 +3,7 @@ const cookieparser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes.js');
+const bookRoutes = require('./routes/bookRoutes.js');
 
 const app = express();
 
@@ -22,5 +23,5 @@ app.use(express.json());
 app.use(cookieparser());
 
 app.use('/api/auth', authRoutes);
-
+app.use('/api/books', bookRoutes);
 module.exports = {app}

@@ -43,6 +43,37 @@ const validateFullName = (fullName) => {
     return null;
 }
 
+const validateBook =(body)=>{
+    const { title, author, genre, isbn, description, published_year, copies } = body;
+
+    if (typeof title !== 'string' || !title.trim()) return 'Title is required';
+    if (title.trim().length > 200) return 'Title must be less than 200 characters';
+
+    if (typeof author !== 'string' || !author.trim()) return 'Author is required';
+    if (author.trim().length > 150) return 'Author must be less than 150 characters';
+
+    if (genre !== undefined && (typeof genre !== 'string' || genre.trim().length > 60)) 
+        return 'Genre must be a string and less than 60 characters';
+
+    if (isbn !== undefined) {
+        const clean = String(isbn).replace(/[-\s]/g, '');
+        if (!/^(\d{9}[\dX]$|^\d{13}$)/.test(clean)) return 'Invalid ISBN format';
+    }
+    
+    if (description !== undefined && (typeof description !== 'string' || description.trim().length > 2000)) {
+        return 'Description must be a text and less than 2000 characters';
+    }
+    
+    const maxYear = new Date().getFullYear();
+    if (published_year !== undefined && (!Number.isInteger(published_year) || published_year < 1000 || published_year > maxYear)) {
+        return 'Invalid publication year';
+    }
+
+    if (copies !== undefined && (!Number.isInteger(copies) || copies < 1)) {
+        return 'Copies must be a positive integer';
+    }
+    return null;
+}
 module.exports = {
     sanitizeInput,
     isValidEmail,
@@ -50,5 +81,6 @@ module.exports = {
     validateRequired,
     validateEmail,
     validatePassword,
-    validateFullName
+    validateFullName,
+    validateBook
 };
