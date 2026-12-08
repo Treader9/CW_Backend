@@ -1,5 +1,5 @@
 const {signToken} = require('../utils/signToken.js');
-const { createUser, getUserByEmail } = require('../models/userModel.js');
+const { createUser, getUserByEmail, getUserById } = require('../models/userModel.js');
 const bcrypt = require('bcrypt'); 
 const {
     sanitizeInput,
@@ -113,4 +113,17 @@ const logoutUser = (req, res) => {
     return res.status(200).json({message: 'Logout successful'});
 }
 
-module.exports = { registerUser, loginUser, logoutUser };
+const getMe = async (req, res) => {
+    try {
+        const user = await getUserById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        return res.status(200).json({ user });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Could not load user' });
+    }
+};
+
+module.exports = { registerUser, loginUser, logoutUser, getMe };

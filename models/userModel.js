@@ -13,5 +13,12 @@ async function getUserByEmail(email) {
     );
     return rows[0] || null;
 }
+async function getUserById(id) {
+    const [rows] = await db.execute(
+        'SELECT id, email, full_name, role, created_at FROM users WHERE id = ?',
+        [id]
+    );
+    return rows[0] || null;
+}
 
-module.exports = { createUser, getUserByEmail };
+module.exports = { createUser, getUserByEmail, getUserById };

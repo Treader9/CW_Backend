@@ -12,6 +12,7 @@ const limiter = rateLimit({
 });
 
 app.use(express.json());
+app.use(cookieparser());
 
 const authRoutes = require('./routes/authRoutes.js');
 app.use('/api/auth', authRoutes);
@@ -21,7 +22,7 @@ app.use(cors({
     credentials: true,
 }));
 
-app.use(cookieparser());
+
 app.use(limiter);
 
 
