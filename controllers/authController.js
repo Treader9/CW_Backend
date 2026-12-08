@@ -104,4 +104,13 @@ const loginUser = async (req, res) => {
     }
 }
 
-module.exports = { registerUser, loginUser };
+const logoutUser = (req, res) => {
+    res.clearCookie('jwt', {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax'
+    });
+    return res.status(200).json({message: 'Logout successful'});
+}
+
+module.exports = { registerUser, loginUser, logoutUser };
