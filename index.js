@@ -6,6 +6,10 @@ const authRoutes = require('./routes/authRoutes.js');
 const bookRoutes = require('./routes/bookRoutes.js');
 const loanRoutes = require('./routes/loanRoutes.js');
 const fineRoutes = require('./routes/fineRoutes.js');
+const clubRoutes = require('./routes/clubRoutes.js');
+const userRoutes = require('./routes/userRoutes.js');
+const adminRoutes = require('./routes/adminRoutes.js');
+const librarianRoutes = require('./routes/librarianRoutes.js');
 
 const app = express();
 
@@ -27,6 +31,19 @@ app.use(cookieparser());
 app.use('/api/auth', authRoutes);
 app.use('/api/books', bookRoutes);
 app.use('/api/loans', loanRoutes);
-app.use('/api/fines', fineRoutes)
+app.use('/api/fines', fineRoutes);
+app.use('/api/clubs', clubRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/librarian', librarianRoutes);
+
+app.use((req, res) => {
+    res.status(404).json({ error: 'Route not found' });
+});
+
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+});
 
 module.exports = {app}

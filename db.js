@@ -58,15 +58,55 @@ const createFinesTable = `CREATE TABLE IF NOT EXISTS fines(
    amount DECIMAL(8,2) NOT NULL,
    status ENUM('UNPAID', 'PAID') NOT NULL DEFAULT 'UNPAID',
    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   paid_at DATETIME NULL,
+   received_by INT UNSIGNED NULL,
    FOREIGN KEY (user_id) REFERENCES users(id),
-   FOREIGN KEY (loan_id) REFERENCES loans(id)
+   FOREIGN KEY (loan_id) REFERENCES loans(id),
+   FOREIGN KEY (received_by) REFERENCES users(id)
 )`;
 
+const createClubsTable =` CREATE TABLE IF NOT EXISTS clubs (
+id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(80) NOT NULL UNIQUE,
+description VARCHAR (1000) NOT NULL,
+owner_id INT UNSIGNED NOT NULL,
+created_by INT UNSIGNED NOT NULL,
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (owner_id) REFERENCES users(id),
+FOREIGN KEY (created_by) REFERENCES users(id)
+)`;
+
+const createClubMembersTable = `CREATE TABLE IF NOT EXISTS club_members (
+club_id INT UNSIGNED NOT NULL,
+user_id INT UNSIGNED NOT NULL,
+role ENUM('OWNER', 'MEMBER') NOT NULL DEFAULT 'MEMBER',
+status ENUM('REQUESTED', 'ACTIVE') NOT NULL DEFAULT 'ACTIVE',
+created_AT DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (club_id, user_id),
+FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+)`;
+
+const createDeletionRequestsTable = `CREATE TABLE IF NOT EXISTS deletion_requests(
+id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+user_id INT UNSIGNED NULL,
+email VARCHAR(255) NOT NULL,
+    reason VARCHAR(500) NULL,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    reviewed_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at DATETIME NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+)`;
 
 module.exports ={
     db,
     createUsersTable,
     createBooksTable,
     createFinesTable,
-    createLoansTable
+    createLoansTable,
+    createClubMembersTable,
+    createClubsTable,
+    createDeletionRequestsTable
 }

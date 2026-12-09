@@ -29,4 +29,30 @@ async function getFinesByUser(userId) {
     return rows;
 }
 
-module.exports={getUnpaidTotal, createFine, getFinesByUser}
+async function listFines(status) {
+    let sql = `SELECT f.id, f.amount, f.status, f.created_at, f.paid_at,
+                      u.id AS user_id, u.full_name, u.email,
+                      b.title
+               FROM fines f
+               JOIN users u ON u.id = f.user_id
+               JOIN loans l ON l.id = f.loan_id
+               JOIN books b ON b.id = l.book_id`;
+    const params = [];
+    if (status) {
+        sql += ' WHERE f.status = ?';
+        params.push(status);
+    }
+    sql += ' ORDER BY f.created_at DESC';
+    const [rows] = await db.execute(sql, params);
+    return rows;
+}
+
+async function markFinePaid(id, librarianId) {
+    const [result] = await db.execute(
+        "UPDATE fines SET status = 'PAID', paid_at = NOW(), received_by = ? WHERE id = ? AND status = 'UNPAID'",
+        [librarianId, id]
+    );
+    return result.affectedRows;
+}
+
+module.exports={getUnpaidTotal, createFine, getFinesByUser, listFines, markFinePaid}
