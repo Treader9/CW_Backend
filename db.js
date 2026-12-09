@@ -58,8 +58,11 @@ const createFinesTable = `CREATE TABLE IF NOT EXISTS fines(
    amount DECIMAL(8,2) NOT NULL,
    status ENUM('UNPAID', 'PAID') NOT NULL DEFAULT 'UNPAID',
    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   paid_at DATETIME NULL,
+   received_by INT UNSIGNED NULL,
    FOREIGN KEY (user_id) REFERENCES users(id),
-   FOREIGN KEY (loan_id) REFERENCES loans(id)
+   FOREIGN KEY (loan_id) REFERENCES loans(id),
+   FOREIGN KEY (received_by) REFERENCES users(id)
 )`;
 
 const createClubsTable =` CREATE TABLE IF NOT EXISTS clubs (
