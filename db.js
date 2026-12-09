@@ -62,11 +62,34 @@ const createFinesTable = `CREATE TABLE IF NOT EXISTS fines(
    FOREIGN KEY (loan_id) REFERENCES loans(id)
 )`;
 
+const createClubsTable =` CREATE TABLE IF NOT EXISTS clubs (
+id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(80) NOT NULL UNIQUE,
+description VARCHAR (1000) NOT NULL,
+owner_id INT UNSIGNED NOT NULL,
+created_by INT UNSIGNED NOT NULL,
+created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (owner_id) REFERENCES users(id),
+FOREIGN KEY (created_by) REFERENCES users(id)
+)`;
+
+const createClubMembersTable = `CREATE TABLE IF NOT EXISTS club_members (
+club_id INT UNSIGNED NOT NULL,
+user_id INT UNSIGNED NOT NULL,
+role ENUM('OWNER', 'MEMBER') NOT NULL DEFAULT 'MEMBER',
+status ENUM('REQUESTED', 'ACTIVE') NOT NULL DEFAULT 'ACTIVE',
+created_AT DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (club_id, user_id),
+FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+)`;
 
 module.exports ={
     db,
     createUsersTable,
     createBooksTable,
     createFinesTable,
-    createLoansTable
+    createLoansTable,
+    createClubMembersTable,
+    createClubsTable
 }
