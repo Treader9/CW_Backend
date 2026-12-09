@@ -1,4 +1,5 @@
 const {db} = require('../db.js');
+const { app } = require('../index.js');
 
 async function createClub(name, description, ownerId, memberIds, createdBy){
     const [insert] = await db.execute(
@@ -49,4 +50,68 @@ async function listClubs (){
     return rows;
 }
 
-module.exports = {createClub, getClubById, listClubs}
+async function getMembership(clubId, userId){
+    const [rows] = await db.execute(
+        'SELECT * FROM club_members WHERE club_id = ? AND user_id = ?',
+        [clubId, userId]
+    );
+    return rows[0] || null;
+}
+
+async function addJoinRequest(clubId, userId) {
+    await db.execute(
+        "INSERT INTO club_members (club_id, user_id, role, status) VALUES (?, ?, 'MEMBER', 'REQUESTED')",
+        [clubId, userId]
+    );
+}
+
+async function listJoinRequests(clubId) {
+    const [rows] = await db.execute(
+        `SELECT u.id AS user_id, u.full_name, m.created_at AS requested_at
+         FROM club_members m JOIN users u ON u.id = m.user_id
+         WHERE m.club_id = ? AND m.status = 'REQUESTED'
+         ORDER BY m.created_at`,
+        [clubId]
+    );
+    return rows;
+}
+
+async function approveJoinRequest(clubId, userId) {
+    const [result] = await db.execute(
+        "UPDATE club_members SET status = 'ACTIVE' WHERE club_id = ? AND user_id = ? AND status = 'REQUESTED'",
+        [clubId, userId]
+    );
+    return result.affectedRows;
+}
+
+async function rejectJoinRequest(clubId, userId) {
+    const [result] = await db.execute(
+        "DELETE FROM club_members WHERE club_id = ? AND user_id = ? AND status = 'REQUESTED'",
+        [clubId, userId]
+    );
+    return result.affectedRows;
+}
+
+async function listMembers(clubId) {
+    const [rows] = await db.execute(
+        `SELECT u.id AS user_id, u.full_name, m.role
+         FROM club_members m JOIN users u ON u.id = m.user_id
+         WHERE m.club_id = ? AND m.status = 'ACTIVE'
+         ORDER BY m.role, u.full_name`,
+        [clubId]
+    );
+    return rows;
+}
+
+async function removeMember(clubId, userId) {
+    const [result] = await db.execute(
+        "DELETE FROM club_members WHERE club_id = ? AND user_id = ? AND role = 'MEMBER'",
+        [clubId, userId]
+    );
+    return result.affectedRows;
+}
+
+module.exports = {createClub, getClubById, listClubs,
+    getMembership, addJoinRequest, listJoinRequests, approveJoinRequest,
+    rejectJoinRequest, listMembers, removeMember
+}
