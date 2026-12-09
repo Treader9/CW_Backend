@@ -4,6 +4,8 @@ const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes.js');
 const bookRoutes = require('./routes/bookRoutes.js');
+const loanRoutes = require('./routes/loanRoutes.js');
+const fineRoutes = require('./routes/fineRoutes.js');
 
 const app = express();
 
@@ -24,4 +26,7 @@ app.use(cookieparser());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/books', bookRoutes);
+app.use('/api/loans', loanRoutes);
+app.use('/api/fines', fineRoutes)
+
 module.exports = {app}

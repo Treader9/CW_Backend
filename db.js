@@ -38,11 +38,35 @@ const createBooksTable = `CREATE TABLE IF NOT EXISTS books (
     CHECK (available_copies <= total_copies)
 )`;
 
+const createLoansTable= `Create TABLE IF NOT EXISTS loans (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    book_id INT UNSIGNED NOT NULL,
+    status ENUM('REQUESTED', 'ACTIVE', 'RETURNED', 'CANCELLED') NOT NULL DEFAULT 'REQUESTED',
+    requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    picked_up_at DATETIME NULL,
+    due_at DATETIME NULL,
+    returned_at DATETIME NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (book_id) REFERENCES books(id)
+)`;
 
+const createFinesTable = `CREATE TABLE IF NOT EXISTS fines(
+   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+   user_id INT UNSIGNED NOT NULL,
+   loan_id INT UNSIGNED NOT NULL,
+   amount DECIMAL(8,2) NOT NULL,
+   status ENUM('UNPAID', 'PAID') NOT NULL DEFAULT 'UNPAID',
+   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   FOREIGN KEY (user_id) REFERENCES users(id),
+   FOREIGN KEY (loan_id) REFERENCES loans(id)
+)`;
 
 
 module.exports ={
     db,
     createUsersTable,
-    createBooksTable
+    createBooksTable,
+    createFinesTable,
+    createLoansTable
 }
