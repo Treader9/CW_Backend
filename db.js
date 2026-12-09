@@ -84,6 +84,19 @@ FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 )`;
 
+const createDeletionRequestsTable = `CREATE TABLE IF NOT EXISTS deletion_requests(
+id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+user_id INT UNSIGNED NULL,
+email VARCHAR(255) NOT NULL,
+    reason VARCHAR(500) NULL,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    reviewed_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at DATETIME NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+)`;
+
 module.exports ={
     db,
     createUsersTable,
@@ -91,5 +104,6 @@ module.exports ={
     createFinesTable,
     createLoansTable,
     createClubMembersTable,
-    createClubsTable
+    createClubsTable,
+    createDeletionRequestsTable
 }
