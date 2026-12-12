@@ -31,7 +31,7 @@ async function listBooks({q, genre, available, limit, offset}) {
          FROM books ${whereSql}
          ORDER BY title
          LIMIT ? OFFSET ?`,
-        [...params, limit, offset]
+        [...params, limit, offset] // remove spreading 
     );
 
     const [[{total}]] = await db.query(
