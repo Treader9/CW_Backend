@@ -3,8 +3,10 @@ const {getUnpaidTotal, createFine, getFinesByUser}=require('../models/fineModel.
 const{getBookById}=require('../models/bookModel.js');
 const{Borrow_Limit, Loan_Days, Fine_Per_Day}=require('../utils/loanRules.js');
 
-const Statuses = ['REQUESTED', 'ACTIVE', 'RETURNED', 'CANCELLED'];
+//loan status
+const Statuses = ['REQUESTED', 'ACTIVE', 'RETURNED'];
 
+//create a loan request for a book
 const requestBorrow = async (req, res) => {
     const bookId = (req.body ||{}).bookId;
     if (!Number.isInteger(bookId)|| bookId<1){
@@ -40,6 +42,7 @@ const requestBorrow = async (req, res) => {
 
 };
 
+//get my open loans
 const getMyLoans = async (req, res) => {
     try {
         const loans = await getLoansByUser(req.user.id);
@@ -50,6 +53,7 @@ const getMyLoans = async (req, res) => {
     }
 };
 
+//librarina listing all current loans
 const listAllLoans = async (req, res) => {
     const status = req.query.status;
     if(status !== undefined && !Statuses.includes(status)){
@@ -64,6 +68,7 @@ const listAllLoans = async (req, res) => {
     }
 }
 
+//confirm aboook is pciked up
 const confirmPickup = async (req, res) => {
     const id = Number(req.params.id);
     if(!Number.isInteger(id) || id < 1) return res.status(400).json({ error: ' Invalid loan id'});
@@ -84,6 +89,7 @@ const confirmPickup = async (req, res) => {
     }
 }
 
+// confirm a book is returned
 const confirmReturn = async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid loan id' });
@@ -113,6 +119,7 @@ const confirmReturn = async (req, res) => {
     }
 };
 
+//get all my fines
 const getMyFines = async (req, res) => {
     try {
         const fines = await getFinesByUser(req.user.id);

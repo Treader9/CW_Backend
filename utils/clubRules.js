@@ -1,3 +1,4 @@
+//constant rules for clubs
 const Min_Members= 3;
 const Max_Members = 30;
 

@@ -1,11 +1,12 @@
-const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const { getUserByEmail, getUserById } = require('../models/userModel.js');
 const {
     createDeletionRequest, getPendingRequestForUser, getDeletionRequestById, listDeletionRequests,
-    closeDeletionRequest, getDeletionBlockers, hasLoanHistory, deleteUser, anonymiseUser
+    closeDeletionRequest, getDeletionBlockers, hasLoanHistory, deleteUser
 } = require('../models/deletionModel.js');
+const{logEvent}=require('../utils/logger.js');
 
+//request a profile deletion 
 const requestDeletion = async (req, res) => {
     const { password, reason } = req.body || {};
     if (typeof password !== 'string' || !password) {
@@ -16,7 +17,6 @@ const requestDeletion = async (req, res) => {
     }
 
     try {
-        // getUserById has no password_hash, so look the user up by email to check the password
         const basic = await getUserById(req.user.id);
         const user = await getUserByEmail(basic.email);
         if (!(await bcrypt.compare(password, user.password_hash))) {
@@ -28,6 +28,7 @@ const requestDeletion = async (req, res) => {
         }
 
         await createDeletionRequest(user.id, user.email, reason ? reason.trim() : null);
+        await logEvent(req, 'DELETION_REQUESTED', { userId: req.user.id });
         return res.status(201).json({ message: 'Deletion request sent. An admin will review it.' });
     } catch (error) {
         console.error(error);
@@ -35,6 +36,7 @@ const requestDeletion = async (req, res) => {
     }
 };
 
+//get deletion requests
 const getDeletionRequests = async (req, res) => {
     const status = req.query.status || 'PENDING';
     if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
@@ -49,6 +51,7 @@ const getDeletionRequests = async (req, res) => {
     }
 };
 
+//reviewing a deletion request and coming back with a decision
 const reviewDeletionRequest = async (req, res) => {
     const id = Number(req.params.id);
     const { decision } = req.body || {};
@@ -66,10 +69,10 @@ const reviewDeletionRequest = async (req, res) => {
 
         if (decision === 'REJECT') {
             await closeDeletionRequest(id, 'REJECTED', req.user.id);
+            await logEvent(req, `DELETION_${decision}`, { userId: req.user.id, details: `request ${req.params.id}` });
             return res.status(200).json({ message: 'Request rejected' });
         }
 
-        // APPROVE: check nothing is blocking it
         const blockers = await getDeletionBlockers(request.user_id);
         const problems = [];
         if (blockers.openLoans) problems.push(`${blockers.openLoans} book(s) not returned`);
@@ -79,16 +82,14 @@ const reviewDeletionRequest = async (req, res) => {
             return res.status(409).json({ error: `Cannot delete yet: ${problems.join(', ')}` });
         }
 
-        // Close the request first, while user_id still points at the account
-        await closeDeletionRequest(id, 'APPROVED', req.user.id);
-
         if (await hasLoanHistory(request.user_id)) {
-            // Keep the row for the library's records, wipe the person
-            const scrambled = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
-            await anonymiseUser(request.user_id, scrambled);
-            return res.status(200).json({ message: 'Account anonymised (loan history kept)' });
+            return res.status(409).json({
+                error: 'Cannot delete: this reader has loan history that the library must keep'
+            });
         }
 
+        await closeDeletionRequest(id, 'APPROVED', req.user.id);
+        await logEvent(req, 'DELETION_APPROVE', { userId: req.user.id, details: `request ${id}` });
         await deleteUser(request.user_id);
         return res.status(200).json({ message: 'Account deleted' });
     } catch (error) {

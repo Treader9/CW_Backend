@@ -1,20 +1,20 @@
 const { db } = require('../db.js');
 
-// All the numbers in one query (each line is a small sub-query)
+// All the numbers we want in dashboard
 async function getDashboardCounts() {
-    const [[row]] = await db.execute(
+    const [rows] = await db.execute(
         `SELECT
             (SELECT COUNT(*) FROM loans WHERE status = 'REQUESTED')                     AS requests_waiting,
             (SELECT COUNT(*) FROM loans WHERE status = 'ACTIVE')                        AS on_loan,
             (SELECT COUNT(*) FROM loans WHERE status = 'ACTIVE' AND due_at < NOW())     AS overdue,
             (SELECT COUNT(*) FROM fines WHERE status = 'UNPAID')                        AS unpaid_fines,
-            (SELECT COALESCE(SUM(amount), 0) FROM fines WHERE status = 'UNPAID')        AS unpaid_total,
+            (SELECT SUM(amount) FROM fines WHERE status = 'UNPAID')                     AS unpaid_total,
             (SELECT COUNT(*) FROM books WHERE available_copies = 0)                     AS out_of_stock,
             (SELECT COUNT(*) FROM books WHERE available_copies = 1)                     AS almost_out,
             (SELECT COUNT(*) FROM books)                                                AS titles,
             (SELECT COUNT(*) FROM users WHERE role = 'USER')                            AS readers`
     );
-    return row;
+    return rows[0];
 }
 
 // Overdue loans, most overdue first

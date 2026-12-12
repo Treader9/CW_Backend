@@ -1,18 +1,17 @@
 const { getDashboardCounts, getOverdueLoans, getLowStockBooks } = require('../models/dashboardModel.js');
 const { listFines, markFinePaid } = require('../models/fineModel.js');
 
-// Librarian + Admin: GET /api/librarian/dashboard
+// librarian dashboard access by librarian and admin
 const getDashboard = async (req, res) => {
     try {
         const counts = await getDashboardCounts();
         const overdueLoans = await getOverdueLoans();
         const lowStockBooks = await getLowStockBooks();
 
+        counts.unpaid_total = Number(counts.unpaid_total);
+
         return res.status(200).json({
-            counts: {
-                ...counts,
-                unpaid_total: Number(counts.unpaid_total)   // MySQL returns DECIMAL as text, e.g. "15.00"
-            },
+            counts: counts,
             overdue_loans: overdueLoans,
             low_stock_books: lowStockBooks
         });
@@ -22,6 +21,7 @@ const getDashboard = async (req, res) => {
     }
 };
 
+//get all current fines
 const getAllFines = async (req, res) => {
     const status = req.query.status;
     if (status !== undefined && status !== 'UNPAID' && status !== 'PAID') {
@@ -36,6 +36,7 @@ const getAllFines = async (req, res) => {
     }
 };
 
+//confirm a fine is paid
 const confirmFinePaid = async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid fine id' });
