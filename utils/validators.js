@@ -1,18 +1,23 @@
+// input santaisation for inputs
 const sanitizeInput = (value) => {
     if (typeof value !== 'string') return '';
     return value.trim().toLowerCase();
 };
+
+//checks for valid email
 const isValidEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return typeof email === 'string' && emailRegex.test(email);
 };
 
+//cehcks for strong passowrd
 const isStrongPassword = (password) => {
     if (typeof password !== 'string') return false;
     const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
     return passRegex.test(password);
 };
 
+//checks to make sure required feilds exist
 const validateRequired = (fields, requiredKeys) => {
     for (const key of requiredKeys) {
         if (typeof fields[key] !== 'string' ||    !fields[key].trim()) {
@@ -22,12 +27,14 @@ const validateRequired = (fields, requiredKeys) => {
     return null;
 };
 
+//checks if email exists and is in valid format
 const validateEmail = (email) => {
     if (!email) return 'Email is required';
     if (!isValidEmail(email)) return 'Invalid email format';
     return null;
 };
 
+//checks password is given and in correct format
 const validatePassword = (password) => {
     if (!password) return 'Password is required';
     if (!isStrongPassword(password)) {
@@ -36,6 +43,7 @@ const validatePassword = (password) => {
     return null;
 };
 
+//validates that a proper full name is given
 const validateFullName = (fullName) => {
     if (typeof fullName !== 'string' || !fullName.trim()) return 'Full name is required';
     const length = fullName.trim().length;
@@ -43,6 +51,7 @@ const validateFullName = (fullName) => {
     return null;
 }
 
+//validates book entries
 const validateBook =(body)=>{
     const { title, author, genre, isbn, description, published_year, copies } = body;
 

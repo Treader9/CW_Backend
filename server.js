@@ -1,4 +1,8 @@
+const dotenv = require('dotenv');
+dotenv.config();
+
 const { app } = require('./index.js');
+
 const {
     db,
     createUsersTable,
@@ -6,11 +10,13 @@ const {
     createFinesTable,
     createLoansTable,
     createClubMembersTable,
-    createClubsTable
+    createClubsTable,
+    createDeletionRequestsTable,
+    createSecurityLogsTable
 }= require('./db.js');
-const dotenv = require('dotenv');
-dotenv.config();
 
+
+//Checking/creating tables for when server start
 async function startServer() {
     try {
         await db.execute(createUsersTable);
@@ -30,6 +36,12 @@ async function startServer() {
 
         await db.execute(createClubMembersTable);
         console.log('Club members table created or already exists.');
+
+        await db.execute(createDeletionRequestsTable);
+        console.log('Deletion requests table created or already exists.');
+
+        await db.execute(createSecurityLogsTable);
+        console.log('Security logs table created or already exists.');
 
         app.listen(process.env.PORT, process.env.DB_HOST, () => {
             console.log(`Server is running on http://${process.env.DB_HOST}:${process.env.PORT}`);

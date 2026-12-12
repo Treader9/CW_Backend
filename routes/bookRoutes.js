@@ -4,8 +4,13 @@ const {verifyRole} = require('../middlewares/authMiddlewares.js');
 
 const router = express.Router();
 
+// get catalogue
 router.get('/', GetBooks);
-router.get('/:id', getBook)
-router.post('/', verifyRole('LIBRARIAN', 'ADMIN'), addBook);
+
+//get book by id (name, author)
+router.get('/:id', getBook);
+
+//librarian or admin to add books to catalogue
+router.post('/', verifyRole(['LIBRARIAN', 'ADMIN']), addBook);
 
 module.exports = router;

@@ -1,13 +1,22 @@
 const express = require('express');
-const {requestBorrow, getMyLoans, listAllLoans, confirmPickup, confirmReturn, getMyFines} = require ('../controllers/loanController');
-const{verifyRole, verifyToken}= require ('../middlewares/authMiddlewares');
+const {requestBorrow, getMyLoans, listAllLoans, confirmPickup, confirmReturn} = require ('../controllers/loanController');
+const{verifyRole}= require ('../middlewares/authMiddlewares');
 
 const router = express.Router();
 
-router.post('/', verifyRole('USER'), requestBorrow);
-router.get('/me', verifyToken, getMyLoans);
-router.get('/', verifyRole('LIBRARIAN', 'ADMIN'), listAllLoans);
-router.patch('/:id/pickup', verifyRole('LIBRARIAN', 'ADMIN'), confirmPickup);
-router.patch('/:id/return', verifyRole('LIBRARIAN', 'ADMIN'), confirmReturn);
+//User borrowing
+router.post('/', verifyRole(['USER']), requestBorrow);
+
+//user finding out if they have any laons recorded
+router.get('/me', verifyRole(['USER']), getMyLoans);
+
+//Librarian or admin looking at all current loans
+router.get('/', verifyRole(['LIBRARIAN', 'ADMIN']), listAllLoans);
+
+//librarian confirming a book is ready for pickup
+router.patch('/:id/pickup', verifyRole(['LIBRARIAN', 'ADMIN']), confirmPickup);
+
+//librarian or admin confirming a book's return
+router.patch('/:id/return', verifyRole(['LIBRARIAN', 'ADMIN']), confirmReturn);
 
 module.exports =router;

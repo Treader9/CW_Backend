@@ -1,14 +1,16 @@
 const {createClub, getClubById, listClubs,
-    getMembership, addJoinRequest, listJoinRequests, approveJoinRequest, rejectJoinRequest, listMembers, removeMember
+    getMembership, getClubsForUser, addJoinRequest, listJoinRequests, approveJoinRequest, rejectJoinRequest, listMembers, removeMember
 } = require('../models/clubModel');
 const{getUserById} = require('../models/userModel');
 const{Min_Members, Max_Members} = require('../utils/clubRules.js');
 
+//making sure all inputs are positive 
 const toId = (value) => {
     const n = Number(value);
     return Number.isInteger(n) && n > 0 ? n : null;
 };
 
+//add club with prequistes
 const addClub = async (req, res) => {
     const {name, description , owner_id, member_ids} = req.body || {};
 
@@ -25,7 +27,12 @@ const addClub = async (req, res) => {
         return res.status(400).json({ error: 'member_ids must be a list of user ids' });
     }
 
-    const memberIds = [...new Set(member_ids)].filter(id => id !== owner_id);
+    const memberIds = [];
+    for (const id of member_ids) {
+        if (id !== owner_id && !memberIds.includes(id)) {
+        memberIds.push(id);
+        }
+    }
 
     if (memberIds.length < Min_Members) {
         return res.status(400).json({ error: `A club needs the owner plus at least ${Min_Members} other members` });
@@ -34,8 +41,12 @@ const addClub = async (req, res) => {
         return res.status(400).json({ error: `A club can have at most ${Max_Members} people` });
     }
     try {
+        const everyone = [owner_id];
+        for (const id of memberIds) {
+            everyone.push(id);
+        }
 
-        for (const id of [owner_id, ...memberIds]) {
+        for (const id of everyone) {
             const user = await getUserById(id);
             if (!user) {
                 return res.status(400).json({ error: `No user with id ${id}` });
@@ -58,6 +69,7 @@ const addClub = async (req, res) => {
     }
 };
 
+// get all clubs
 const getClubs = async(req, res) => {
     try {
         const clubs =await listClubs();
@@ -67,6 +79,8 @@ const getClubs = async(req, res) => {
         return res.status(500).json({error: 'could not load clubs'})
     }
 };
+
+// get club by id
 const getClub = async(req, res)=>{
     const clubId = Number(req.params.id);
     if (!Number.isInteger(clubId) || clubId < 1) {
@@ -83,6 +97,7 @@ const getClub = async(req, res)=>{
     }
 };
 
+//request to join a club
 const requestJoin = async (req, res) => {
     const clubId = toId(req.params.id);
     if (!clubId) return res.status(400).json({ error: 'Invalid club id' });
@@ -108,6 +123,7 @@ const requestJoin = async (req, res) => {
     }
 };
 
+//get the join requests
 const getJoinRequests = async (req, res) => {
     const clubId = toId(req.params.id);
     if (!clubId) return res.status(400).json({ error: 'Invalid club id' });
@@ -127,6 +143,7 @@ const getJoinRequests = async (req, res) => {
     }
 };
 
+//deciding the requests
 const decideJoinRequest = async (req, res) => {
     const clubId = toId(req.params.id);
     const userId = toId(req.params.userId);
@@ -159,6 +176,7 @@ const decideJoinRequest = async (req, res) => {
     }
 };
 
+//get members of the club
 const getMembers = async (req, res) => {
     const clubId = toId(req.params.id);
     if (!clubId) return res.status(400).json({ error: 'Invalid club id' });
@@ -182,6 +200,7 @@ const getMembers = async (req, res) => {
     }
 };
 
+//leave a club
 const leaveClub = async (req, res) => {
     const clubId = toId(req.params.id);
     if (!clubId) return res.status(400).json({ error: 'Invalid club id' });
@@ -202,4 +221,15 @@ const leaveClub = async (req, res) => {
     }
 };
 
-module.exports ={ addClub, getClubs, getClub, requestJoin, getJoinRequests, decideJoinRequest, getMembers, leaveClub};
+//get the clubs user is joined in
+const getMyClubs = async (req, res) => {
+    try {
+        const clubs = await getClubsForUser(req.user.id);
+        return res.status(200).json({ clubs });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Server error' });
+    }
+};
+
+module.exports ={ addClub, getClubs, getClub, requestJoin, getJoinRequests, decideJoinRequest, getMembers, leaveClub, getMyClubs};

@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
-const signToken = (userId, role) => {
-    return jwt.sign({ userId, role },
+
+//Token siging with user's id and their role in JWT
+const signToken = (userId, role, fingerprint) => {
+    return jwt.sign({ userId, role, fp: fingerprint },
          process.env.JWT_SECRET, 
          { expiresIn: process.env.JWT_EXPIRES_IN });
 };

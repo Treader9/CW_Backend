@@ -1,6 +1,7 @@
 const {createBook, listBooks, getBookById} = require('../models/bookModel.js');
 const {validateBook} = require('../utils/validators.js');
 
+//add a book to catalogue
 const addBook = async (req, res) => {
     const body = req.body || {};
 
@@ -23,7 +24,15 @@ const addBook = async (req, res) => {
         const id = await createBook(book);
         res.status(201).json({ 
             message: 'Book added',
-             book: {id, ...book, available_copies: book.copies}
+             book: {id: id, 
+                title: book.title, 
+                author: book.author,
+                genre: book.genre,
+                isbn: book.isbn,
+                description: book.description,
+                published_year: book.published_year,
+                total_copies: book.copies,
+                available_copies: book.copies}
              });
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
@@ -34,6 +43,7 @@ const addBook = async (req, res) => {
     }
 };
 
+//get all books in catalogue
 const GetBooks = async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : "";
     const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : "";
@@ -54,6 +64,7 @@ const GetBooks = async (req, res) => {
     }
 };
 
+//get book by id or certain parameter
 const getBook = async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
