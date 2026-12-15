@@ -24,9 +24,11 @@ const limiter = rateLimit({
 });
 
 //Resource sharing to the frontend
+const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500').split(',');
+
 app.use(cors({
-    origin: 'http://localhost:5500',
-    credentials: true,
+    origin: allowedOrigins,
+    credentials: true
 }));
 
 //apply rate limiting to every request
